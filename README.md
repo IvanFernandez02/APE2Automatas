@@ -45,7 +45,6 @@ Con el entorno virtual activado, inicia el servidor de FastAPI ejecutando el arc
 python back.py
 ```
 > El servidor se iniciará en `http://localhost:8000`. 
-> Puedes revisar la documentación autogenerada y probar los endpoints (Swagger UI) visitando `http://localhost:8000/docs`.
 
 ### 2. Abrir el Frontend
 Simplemente haz doble clic o abre el archivo `index.html` en tu navegador web preferido.
