@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APE 002 — Ivan Fernandez</title>
+    <!-- Fonts: Bodoni Moda (Editorial headers), Outfit (Clean UI), Fira Code (Data) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Fira+Code:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ── EDITORIAL LIGHT THEME CSS ── */
+        :root {
+            --bg-color: #f8f7f3;
+            /* Warm alabaster */
+            --surface-color: #ffffff;
+            /* Pure white */
+            --border-color: #d8d4c7;
+            /* Warm beige border */
+            --text-primary: #121212;
+            /* Near black */
+            --text-secondary: #6e6b62;
+            /* Warm grey */
+
+            --accent-color: #da3620;
+            /* Vibrant vermilion */
+            --accent-hover: #b82815;
+            --success-color: #1e754f;
+
+            --font-display: 'Roboto', sans-serif;
+            --font-ui: 'Roboto', sans-serif;
+            --font-mono: 'Fira Code', monospace;
+            --font-roboto: 'Roboto', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: var(--accent-color);
+            color: #ffffff;
+        }
+
+        /* ── LAYOUT STRUCTURE ── */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── HEADER (Editorial Look) ── */
+        header {
+            padding: 4rem 0 2.5rem;
+            border-bottom: 2px solid var(--text-primary);
+            margin-bottom: 2rem;
+        }
+
+        .header-meta {
+            font-family: var(--font-roboto);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-meta span.tag {
+            background: var(--text-primary);
+            color: #ffffff;
+            padding: 0.2rem 0.6rem;
+            font-weight: 600;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+        }
+
+        h1 i {
+            color: var(--accent-color);
+            font-style: italic;
+        }
+
+        /* ── NAVIGATION ── */
+        nav {
+            display: flex;
+            gap: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 3rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            background: transparent;
+            border: none;
+            padding: 1rem 0;
+            font-family: var(--font-ui);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--accent-color);
+        }
+
+        /* ── PANELS ── */
+        main {
+            flex-grow: 1;
+            padding-bottom: 4rem;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel-header {
+            margin-bottom: 2rem;
+            max-width: 800px;
+        }
+
+        .panel-title {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .panel-desc {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        /* ── GRID SYSTEM ── */
+        .workspace {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ── CONTROLS (Left Panel) ── */
+        .controls {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            position: sticky;
+            top: 2rem;
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-family: var(--font-ui);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.2s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.01);
+        }
+
+        input:focus {
+            border-color: var(--text-primary);
+            background: var(--surface-color);
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-top: 0.4rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            background: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 1rem;
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+        }
+
+        /* ── OUTPUT (Right Panel) ── */
+        .output-wrapper {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+        }
+
+        .output-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-color);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .output-content {
+            padding: 2rem;
+            flex-grow: 1;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            overflow-x: auto;
+        }
+
+        .placeholder-text {
+            color: var(--border-color);
+            font-size: 1.5rem;
+            font-weight: 300;
+            text-align: center;
+            margin-top: 4rem;
+            font-style: italic;
+        }
+
+        /* Output specific styling */
+        .out-line {
+            display: block;
+            margin-bottom: 0.6rem;
+            color: var(--text-primary);
+        }
+
+        .out-key {
+            color: var(--text-secondary);
+            display: inline-block;
+            width: 120px;
+        }
+
+        .out-val {
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+
+        .out-hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 1.5rem 0;
+        }
+
+        /* Data Tags */
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .data-tag {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.3rem 0.6rem;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .data-tag:hover {
+            border-color: var(--text-primary);
+            background: var(--surface-color);
+        }
+
+        .data-tag.empty {
+            color: var(--accent-color);
+            font-weight: 600;
+            border-style: dashed;
+        }
+
+        /* Status messages */
+        .status-msg {
+            display: inline-block;
+            padding: 0.8rem 1.2rem;
+            border: 1px solid;
+            font-family: var(--font-ui);
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-true {
+            border-color: var(--success-color);
+            color: var(--success-color);
+            background: rgba(30, 117, 79, 0.05);
+        }
+
+        .status-false {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background: rgba(218, 54, 32, 0.05);
+        }
+
+        .error-msg {
+            color: var(--accent-color);
+            font-family: var(--font-ui);
+            padding: 1rem;
+            border-left: 3px solid var(--accent-color);
+            background: #fff5f4;
+        }
+
+        /* Tables for Crecimiento */
+        table.growth {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table.growth th {
+            text-align: left;
+            font-family: var(--font-ui);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+        }
+
+        table.growth td {
+            padding: 1rem 0;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        table.growth td.val-col {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .growth-bar-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .growth-bar {
+            height: 4px;
+            background: var(--text-primary);
+            display: block;
+        }
+
+        /* Sub-tabs */
+        .sub-nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .sub-btn {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .sub-btn.active {
+            background: var(--text-primary);
+            color: #ffffff;
+            border-color: var(--text-primary);
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <div class="header-meta">
+            </div>
+            <h1>Estructuras Formales &amp;<br><i>Clausura de Kleene</i></h1>
+        </header>
+
+        <nav>
+            <button class="tab active" onclick="showTab(0)">01. Generación</button>
+            <button class="tab" onclick="showTab(1)">02. Pertenencia</button>
+            <button class="tab" onclick="showTab(2)">03. Unión</button>
+            <button class="tab" onclick="showTab(3)">04. Concatenación</button>
+            <button class="tab" onclick="showTab(4)">05. Kleene</button>
+            <button class="tab" onclick="showTab(5)">06. Análisis</button>
+        </nav>
+
+        <main>
+
+            <!-- PANEL 1: GENERACIÓN -->
+            <div class="panel active" id="panel-0">
+                <div class="panel-header">
+                    <h2 class="panel-title">Generación de Cadenas</h2>
+                    <p class="panel-desc">Calcula el subconjunto finito de Σ* generando todas las variaciones posibles
+                        de cadenas sobre el alfabeto dado hasta una longitud máxima <i>n</i>.</p>
+                </div>
+
+                <div class="workspace">
+                    <div class="controls">
+                        <div class="control-group">
+                            <label for="gc-alfabeto">Alfabeto (Σ)</label>
+                            <input type="text" id="gc-alfabeto" value="a, b" placeholder="Ej: a, b">
+                            <p class="hint">Separado por comas</p>
+                        </div>
+                        <div class="control-group">
+                            <label for="gc-maxlen">Longitud Máxima (n)</label>
+                            <input type="number" id="gc-maxlen" value="3" min="1" max="6">
+                        </div>
+                        <button class="btn" onclick="genCadenas()">
+                            <span class="spinner" id="sp-gc" style="margin-right: 8px;"></span> Ejecutar
+                        </button>
+                    </div>
+
+                    <div class="output-wrapper">
+                        <div class="output-header">
+                            <span>// RESULTADOS</span>
+                            <span id="meta-gc">Esperando ejecución...</span>
+                        </div>
+                        <div class="output-content" id="out-gc">
+                            <div class="placeholder-text">Outputs will appear here</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 2: PERTENENCIA -->
+            <div class="panel" id="panel-1">
+                <div class="panel-header">
+                    <h2 class="panel-title">Verificación de Pertenencia</h2>
+                    <p class="panel-desc">Evalúa si una cadena específica conforma las reglas de un lenguaje predefinido
+                        <i>L</i>, retornando un valor booleano absoluto.
+                    </p>
+                </div>
+
+                <div class="workspace">
+                    <div class="controls">
+                        <div class="control-group">
+                            <label for="per-cadena">Cadena (w)</label>
+                            <input type="text" id="per-cadena" value="ab">
+                        </div>
+                        <div class="control-group">
+                            <label for="per-lenguaje">Lenguaje (L)</label>
+                            <input type="text" id="per-lenguaje" value="a, ab, ba, b">
+                            <p class="hint">Elementos de L, separados por comas</p>
+                        </div>
+                        <button class="btn" onclick="pertenencia()">
+                            <span class="spinner" id="sp-per" style="margin-right: 8px;"></span> Validar
+                        </button>
+                    </div>
+
+                    <div class="output-wrapper">
+                        <div class="output-header">
+                            <span>// RESULTADOS</span>
+                            <span id="meta-per">Esperando ejecución...</span>
+                        </div>
+                        <div class="output-content" id="out-per">
+                            <div class="placeholder-text">Outputs will appear here</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 3: UNIÓN -->
+            <div class="panel" id="panel-2">
+                <div class="panel-header">
+                    <h2 class="panel-title">Unión de Lenguajes</h2>
+                    <p class="panel-desc">Calcula L₁ ∪ L₂, agrupando todos los elementos de ambos lenguajes en un nuevo
+                        conjunto donde se excluyen los duplicados estrictos.</p>
+                </div>
+
+                <div class="workspace">
+                    <div class="controls">
+                        <div class="control-group">
+                            <label for="un-l1">Lenguaje L₁</label>
+                            <input type="text" id="un-l1" value="a, ab, b">
+                        </div>
+                        <div class="control-group">
+                            <label for="un-l2">Lenguaje L₂</label>
+                            <input type="text" id="un-l2" value="b, ba, c">
+                        </div>
+                        <button class="btn" onclick="union()">
+                            <span class="spinner" id="sp-un" style="margin-right: 8px;"></span> Calcular Unión
+                        </button>
+                    </div>
+
+                    <div class="output-wrapper">
+                        <div class="output-header">
+                            <span>// RESULTADOS</span>
+                            <span id="meta-un">Esperando ejecución...</span>
+                        </div>
+                        <div class="output-content" id="out-un">
+                            <div class="placeholder-text">Outputs will appear here</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 4: CONCATENACIÓN -->
+            <div class="panel" id="panel-3">
+                <div class="panel-header">
+                    <h2 class="panel-title">Concatenación (L₁·L₂)</h2>
+                    <p class="panel-desc">Genera el producto de las combinaciones secuenciales de todos los elementos
+                        pertenecientes a L₁ con los elementos de L₂.</p>
+                </div>
+
+                <div class="workspace">
+                    <div class="controls">
+                        <div class="control-group">
+                            <label for="con-l1">Lenguaje L₁</label>
+                            <input type="text" id="con-l1" value="a, b">
+                        </div>
+                        <div class="control-group">
+                            <label for="con-l2">Lenguaje L₂</label>
+                            <input type="text" id="con-l2" value="0, 1">
+                        </div>
+                        <button class="btn" onclick="concatenacion()">
+                            <span class="spinner" id="sp-con" style="margin-right: 8px;"></span> Concatenar
+                        </button>
+                    </div>
+
+                    <div class="output-wrapper">
+                        <div class="output-header">
+                            <span>// RESULTADOS</span>
+                            <span id="meta-con">Esperando ejecución...</span>
+                        </div>
+                        <div class="output-content" id="out-con">
+                            <div class="placeholder-text">Outputs will appear here</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 5: KLEENE -->
+            <div class="panel" id="panel-4">
+                <div class="panel-header">
+                    <h2 class="panel-title">Clausuras (L* / L⁺)</h2>
+                    <p class="panel-desc">Calcula las iteraciones de la clausura de Kleene estándar (con cadena vacía) o
+                        Kleene Plus (excluyendo la cadena vacía).</p>
+                </div>
+
+                <div class="workspace">
+                    <div class="controls">
+                        <div class="sub-nav">
+                            <button class="sub-btn active" onclick="setKleeneMode('star')">Star (L*)</button>
+                            <button class="sub-btn" onclick="setKleeneMode('plus')">Plus (L⁺)</button>
+                        </div>
+                        <div class="control-group">
+                            <label for="k-l">Lenguaje Base (L)</label>
+                            <input type="text" id="k-l" value="a, b">
+                        </div>
+                        <div class="control-group">
+                            <label for="k-iter">Iteraciones (i)</label>
+                            <input type="number" id="k-iter" value="3" min="1" max="5">
+                        </div>
+                        <button class="btn" onclick="runKleene()">
+                            <span class="spinner" id="sp-k" style="margin-right: 8px;"></span> Calcular
+                        </button>
+                    </div>
+
+                    <div class="output-wrapper">
+                        <div class="output-header">
+                            <span>// RESULTADOS</span>
+                            <span id="meta-k">Esperando ejecución...</span>
+                        </div>
+                        <div class="output-content" id="out-k">
+                            <div class="placeholder-text">Outputs will appear here</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 6: CRECIMIENTO -->
+            <div class="panel" id="panel-5">
+                <div class="panel-header">
+                    <h2 class="panel-title">Proyección de Crecimiento</h2>
+                    <p class="panel-desc">Analiza la velocidad de expansión del conjunto L* calculando la cardinalidad
+                        progresiva en cada bloque iterativo.</p>
+                </div>
+
+                <div class="workspace">
+                    <div class="controls">
+                        <div class="control-group">
+                            <label for="crec-l">Lenguaje a proyectar</label>
+                            <input type="text" id="crec-l" value="a, b">
+                        </div>
+                        <button class="btn" onclick="crecimiento()">
+                            <span class="spinner" id="sp-crec" style="margin-right: 8px;"></span> Iniciar Análisis
+                        </button>
+                    </div>
+
+                    <div class="output-wrapper">
+                        <div class="output-header">
+                            <span>// MÉTRICAS</span>
+                            <span id="meta-crec">Esperando ejecución...</span>
+                        </div>
+                        <div class="output-content" id="out-crec">
+                            <div class="placeholder-text">Outputs will appear here</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const API = "http://localhost:8000";
+        let kleeneMode = 'star';
+
+        /* ── Core UI Logic ── */
+
+        function showTab(idx) {
+            document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+            document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+        }
+
+        function setKleeneMode(mode) {
+            kleeneMode = mode;
+            document.querySelectorAll('.sub-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.toLowerCase().includes(mode));
+            });
+        }
+
+        function formatList(str) {
+            return str.split(",").map(s => s.trim()).filter(s => s.length > 0);
+        }
+
+        function renderTags(arr) {
+            if (!arr || arr.length === 0) return '<div class="data-tag empty">∅</div>';
+            return '<div class="tag-container">' +
+                arr.map(s => `<div class="data-tag ${s === "" ? "empty" : ""}">${s === "" ? "ε" : s}</div>`).join('') +
+                '</div>';
+        }
+
+        async function fetchAPI(endpoint, payload, spinnerId) {
+            const spinner = document.getElementById(spinnerId);
+            if (spinner) spinner.style.display = 'inline-block';
+
+            try {
+                const response = await fetch(API + endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error("Server communication failed.");
+                return await response.json();
+            } catch (err) {
+                return { error: err.message };
+            } finally {
+                if (spinner) spinner.style.display = 'none';
+            }
+        }
+
+        /* ── Feature Implementations ── */
+
+        async function genCadenas() {
+            const payload = {
+                alfabeto: formatList(document.getElementById("gc-alfabeto").value),
+                max_len: parseInt(document.getElementById("gc-maxlen").value)
+            };
+
+            const data = await fetchAPI("/generar-cadenas", payload, "sp-gc");
+            const out = document.getElementById("out-gc");
+
+            if (data.error) {
+                out.innerHTML = `<div class="error-msg">SYSTEM FAULT: ${data.error}</div>`;
+                return;
+            }
+
+            document.getElementById("meta-gc").innerText = `${data.total} elementos`;
+            out.innerHTML = `
+                <span class="out-line"><span class="out-key">Alfabeto (Σ):</span> <span class="out-val">{ ${data.alfabeto.join(", ")} }</span></span>
+                <span class="out-line"><span class="out-key">Límite (n):</span> <span class="out-val">${data.max_len}</span></span>
+                <hr class="out-hr">
+                ${renderTags(data.cadenas)}
+            `;
+        }
+
+        async function pertenencia() {
+            const payload = {
+                cadena: document.getElementById("per-cadena").value.trim(),
+                lenguaje: formatList(document.getElementById("per-lenguaje").value)
+            };
+
+            const data = await fetchAPI("/pertenencia", payload, "sp-per");
+            const out = document.getElementById("out-per");
+
+            if (data.error) {
+                out.innerHTML = `<div class="error-msg">SYSTEM FAULT: ${data.error}</div>`;
+                return;
+            }
+
+            document.getElementById("meta-per").innerText = `Validado`;
+
+            const statusHtml = data.pertenece
+                ? `<div class="status-msg status-true">La cadena pertenece al lenguaje</div>`
+                : `<div class="status-msg status-false">La cadena es ajena al lenguaje</div>`;
+
+            out.innerHTML = `
+                ${statusHtml}
+                <span class="out-line"><span class="out-key">Input (w):</span> <span class="out-val">"${data.cadena || "ε"}"</span></span>
+                <hr class="out-hr">
+                <span class="out-line"><span class="out-key">Lenguaje (L):</span></span>
+                ${renderTags(data.lenguaje)}
+            `;
+        }
+
+        async function union() {
+            const payload = {
+                L1: formatList(document.getElementById("un-l1").value),
+                L2: formatList(document.getElementById("un-l2").value)
+            };
+
+            const data = await fetchAPI("/union", payload, "sp-un");
+            const out = document.getElementById("out-un");
+
+            if (data.error) {
+                out.innerHTML = `<div class="error-msg">SYSTEM FAULT: ${data.error}</div>`;
+                return;
+            }
+
+            document.getElementById("meta-un").innerText = `Cardinalidad: ${data.total}`;
+            out.innerHTML = `
+                <span class="out-line"><span class="out-key">Tamaño L₁:</span> <span class="out-val">${data.L1.length}</span></span>
+                <span class="out-line"><span class="out-key">Tamaño L₂:</span> <span class="out-val">${data.L2.length}</span></span>
+                <hr class="out-hr">
+                <span class="out-line"><span class="out-key">L₁ ∪ L₂ :</span></span>
+                ${renderTags(data.union)}
+            `;
+        }
+
+        async function concatenacion() {
+            const payload = {
+                L1: formatList(document.getElementById("con-l1").value),
+                L2: formatList(document.getElementById("con-l2").value)
+            };
+
+            const data = await fetchAPI("/concatenacion", payload, "sp-con");
+            const out = document.getElementById("out-con");
+
+            if (data.error) {
+                out.innerHTML = `<div class="error-msg">SYSTEM FAULT: ${data.error}</div>`;
+                return;
+            }
+
+            document.getElementById("meta-con").innerText = `Resultados: ${data.total}`;
+            out.innerHTML = `
+                <span class="out-line"><span class="out-key">Tamaño L₁:</span> <span class="out-val">${data.L1.length}</span></span>
+                <span class="out-line"><span class="out-key">Tamaño L₂:</span> <span class="out-val">${data.L2.length}</span></span>
+                <hr class="out-hr">
+                <span class="out-line"><span class="out-key">L₁ · L₂ :</span></span>
+                ${renderTags(data.concatenacion)}
+            `;
+        }
+
+        async function runKleene() {
+            const payload = {
+                L: formatList(document.getElementById("k-l").value),
+                max_iter: parseInt(document.getElementById("k-iter").value)
+            };
+
+            const endpoint = kleeneMode === 'star' ? "/kleene-star" : "/kleene-plus";
+            const data = await fetchAPI(endpoint, payload, "sp-k");
+            const out = document.getElementById("out-k");
+
+            if (data.error) {
+                out.innerHTML = `<div class="error-msg">SYSTEM FAULT: ${data.error}</div>`;
+                return;
+            }
+
+            const isStar = kleeneMode === 'star';
+            const resultList = isStar ? data.L_star : data.L_plus;
+            const label = isStar ? "L*" : "L⁺";
+
+            document.getElementById("meta-k").innerText = `Cardinalidad: ${data.total}`;
+            out.innerHTML = `
+                <span class="out-line"><span class="out-key">Base (L):</span> <span class="out-val">{ ${data.L.join(", ")} }</span></span>
+                <span class="out-line"><span class="out-key">Iteraciones:</span> <span class="out-val">${data.max_iter}</span></span>
+                <hr class="out-hr">
+                <span class="out-line"><span class="out-key">Resultado ${label}:</span></span>
+                ${renderTags(resultList)}
+            `;
+        }
+
+        async function crecimiento() {
+            const payload = { L: formatList(document.getElementById("crec-l").value) };
+            const data = await fetchAPI("/crecimiento", payload, "sp-crec");
+            const out = document.getElementById("out-crec");
+
+            if (data.error) {
+                out.innerHTML = `<div class="error-msg">SYSTEM FAULT: ${data.error}</div>`;
+                return;
+            }
+
+            document.getElementById("meta-crec").innerText = `5 Iteraciones analizadas`;
+
+            const maxCount = Math.max(...data.analisis.map(r => r.cantidad));
+            const rows = data.analisis.map(r => {
+                const width = Math.max(2, (r.cantidad / maxCount) * 100);
+                return `
+                    <tr>
+                        <td width="10%"><i>i</i> = ${r.iteracion}</td>
+                        <td width="15%" class="val-col">${r.cantidad}</td>
+                        <td>
+                            <div class="growth-bar-wrapper">
+                                <span class="growth-bar" style="width: ${width}%"></span>
+                                <span style="font-size: 0.8rem; color: var(--text-secondary)">×${r.iteracion}</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            out.innerHTML = `
+                <table class="growth">
+                    <thead>
+                        <tr>
+                            <th>Nivel</th>
+                            <th># Elementos</th>
+                            <th>Frecuencia Relativa</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+    </script>
+</body>
+
+</html>
